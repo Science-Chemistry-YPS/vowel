@@ -1,0 +1,166 @@
+import React, { useState } from 'react';
+import { ChevronLeft, ChevronRight, RotateCcw, Volume2, Info, BookOpen } from 'lucide-react';
+
+const flashcardData = [
+  // Vowels
+  { phonetic: "/ɑ/", word: "arm", color: "bg-red-500" },
+  { phonetic: "/ɑ/", word: "father", color: "bg-red-600" },
+  { phonetic: "/i/", word: "each", color: "bg-blue-500" },
+  { phonetic: "/i/", word: "see", color: "bg-blue-600" },
+  { phonetic: "/u/", word: "pool", color: "bg-green-500" },
+  { phonetic: "/u/", word: "blue", color: "bg-green-600" },
+  { phonetic: "/ɛ/", word: "bear", color: "bg-yellow-500" },
+  { phonetic: "/ɛ/", word: "bed", color: "bg-yellow-600" },
+  { phonetic: "/ɔ/", word: "store", color: "bg-purple-500" },
+  { phonetic: "/ɔ/", word: "law", color: "bg-purple-600" },
+  { phonetic: "/ʌ/", word: "us", color: "bg-pink-500" },
+  { phonetic: "/ʌ/", word: "cup", color: "bg-pink-600" },
+  { phonetic: "/ɪ/", word: "little", color: "bg-indigo-500" },
+  { phonetic: "/ɪ/", word: "sit", color: "bg-indigo-600" },
+  { phonetic: "/ʊ/", word: "took", color: "bg-orange-500" },
+  { phonetic: "/ʊ/", word: "put", color: "bg-orange-600" },
+  { phonetic: "/æ/", word: "animal", color: "bg-teal-500" },
+  { phonetic: "/æ/", word: "cat", color: "bg-teal-600" },
+  { phonetic: "/ə/", word: "aware", color: "bg-cyan-500" },
+  { phonetic: "/ə/", word: "sofa", color: "bg-cyan-600" },
+  
+  // Diphthongs
+  { phonetic: "/eɪ/", word: "ace", color: "bg-rose-500" },
+  { phonetic: "/eɪ/", word: "cake", color: "bg-rose-600" },
+  { phonetic: "/aɪ/", word: "dialog", color: "bg-emerald-500" },
+  { phonetic: "/aɪ/", word: "sky", color: "bg-emerald-600" },
+  
+  // Consonants
+  { phonetic: "/θ/", word: "worth", color: "bg-amber-500" },
+  { phonetic: "/θ/", word: "think", color: "bg-amber-600" },
+  { phonetic: "/ð/", word: "cloth", color: "bg-lime-500" },
+  { phonetic: "/ð/", word: "this", color: "bg-lime-600" },
+  { phonetic: "/ʃ/", word: "tissue", color: "bg-violet-500" },
+  { phonetic: "/ʃ/", word: "shoe", color: "bg-violet-600" },
+  { phonetic: "/tʃ/", word: "Dutch", color: "bg-fuchsia-500" },
+  { phonetic: "/tʃ/", word: "chair", color: "bg-fuchsia-600" }
+];
+
+const App = () => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  const nextCard = () => {
+    setIsFlipped(false);
+    setTimeout(() => {
+      setCurrentIndex((prev) => (prev + 1) % flashcardData.length);
+    }, 150);
+  };
+
+  const prevCard = () => {
+    setIsFlipped(false);
+    setTimeout(() => {
+      setCurrentIndex((prev) => (prev - 1 + flashcardData.length) % flashcardData.length);
+    }, 150);
+  };
+
+  const flipCard = () => setIsFlipped(!isFlipped);
+
+  const speak = (text) => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const current = flashcardData[currentIndex];
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans">
+      <div className="max-w-md w-full space-y-8">
+        {/* Header */}
+        <div className="text-center">
+          <h1 className="text-3xl font-bold text-slate-800 flex items-center justify-center gap-2">
+            Phonetic Training <BookOpen size={24} className="text-indigo-500" />
+          </h1>
+          <p className="text-slate-500 mt-2">Tebak simbol fonetik dari kata di depan!</p>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+          <div 
+            className="bg-indigo-600 h-full transition-all duration-300"
+            style={{ width: `${((currentIndex + 1) / flashcardData.length) * 100}%` }}
+          />
+        </div>
+
+        {/* Card Container */}
+        <div className="relative h-80 perspective-1000 group">
+          <div 
+            onClick={flipCard}
+            className={`relative w-full h-full transition-all duration-500 preserve-3d cursor-pointer ${isFlipped ? 'rotate-y-180' : ''}`}
+          >
+            {/* Front Side: ALWAYS EXAMPLE */}
+            <div className={`absolute inset-0 backface-hidden rounded-3xl shadow-xl flex flex-col items-center justify-center p-8 border-4 border-white ${current.color} text-white transition-colors duration-500`}>
+              <span className="text-2xl font-medium mb-4 opacity-80 uppercase tracking-widest">Example Word</span>
+              <div className="flex items-center gap-4">
+                <span className="text-6xl font-bold">{current.word}</span>
+                <button 
+                  onClick={(e) => { e.stopPropagation(); speak(current.word); }}
+                  className="p-3 bg-white/20 rounded-full hover:bg-white/30 text-white transition-colors"
+                >
+                  <Volume2 size={32} />
+                </button>
+              </div>
+              <div className="mt-8 bg-white/10 p-2 rounded-lg text-sm border border-white/20">
+                Klik untuk lihat simbol fonetik
+              </div>
+            </div>
+
+            {/* Back Side: ALWAYS SYMBOL */}
+            <div className={`absolute inset-0 backface-hidden rotate-y-180 rounded-3xl shadow-xl flex flex-col items-center justify-center p-8 border-4 border-white bg-white text-slate-800`}>
+              <span className="text-2xl font-medium text-slate-400 mb-4 uppercase tracking-widest">Phonetic Symbol</span>
+              <span className="text-9xl font-bold text-indigo-600 tracking-tighter">{current.phonetic}</span>
+              <div className="mt-8 flex items-center gap-2 text-slate-500 italic">
+                <span>dari kata:</span>
+                <span className="font-bold text-slate-700">{current.word}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Controls */}
+        <div className="flex items-center justify-between px-4">
+          <button 
+            onClick={prevCard}
+            className="p-4 bg-white border border-slate-200 rounded-2xl shadow-sm hover:bg-slate-50 active:scale-95 transition-all"
+          >
+            <ChevronLeft size={28} className="text-slate-700" />
+          </button>
+          
+          <div className="text-lg font-semibold text-slate-600 bg-white px-6 py-2 rounded-full border border-slate-100 shadow-sm">
+            {currentIndex + 1} / {flashcardData.length}
+          </div>
+
+          <button 
+            onClick={nextCard}
+            className="p-4 bg-white border border-slate-200 rounded-2xl shadow-sm hover:bg-slate-50 active:scale-95 transition-all"
+          >
+            <ChevronRight size={28} className="text-slate-700" />
+          </button>
+        </div>
+
+        {/* Legend / Tips */}
+        <div className="bg-amber-50 p-4 rounded-2xl flex items-start gap-3 border border-amber-100">
+          <Info className="text-amber-500 shrink-0 mt-1" size={20} />
+          <p className="text-sm text-amber-800">
+            <strong>Cara Belajar:</strong> Perhatikan kata yang muncul, coba ucapkan, lalu tebak simbol fonetiknya sebelum kamu membalik kartu.
+          </p>
+        </div>
+      </div>
+
+      <style dangerouslySetInnerHTML={{ __html: `
+        .perspective-1000 { perspective: 1000px; }
+        .preserve-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+      `}} />
+    </div>
+  );
+};
+
+export default App;
